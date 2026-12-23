@@ -2,7 +2,7 @@
 
 Browser robots break when the site changes. Darn gives a Playwright script a memory: when a button gets a new id, a new text or a new place, the robot **finds where it went, finishes the job and writes the fix for its own script**. When it isn't sure, it stops instead of pressing the wrong thing.
 
-**Try it:** https://darn-robot.vercel.app
+**Try it:** https://darn-robot.vercel.app, in English and in [Brazilian Portuguese](https://darn-robot.vercel.app/?lang=pt)
 
 ![A yarn shop with everything moved around. A thread goes from where each button was to where it is now, and the script beside it has the new selectors](docs/preview.jpg)
 

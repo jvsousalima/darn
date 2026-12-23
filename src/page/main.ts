@@ -2,9 +2,11 @@ import '@fontsource-variable/rokkitt';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import '@fontsource-variable/atkinson-hyperlegible-mono';
 import './style.css';
+import { onLanguage } from './switch';
 import { WEIGHTS, type Clue } from '../core/find';
+import { local, t } from '../language';
 import { showResults } from './results';
-import { find, learn, STEPS, type Known, type Outcome, type Step } from './run';
+import { find, learn, steps, type Known, type Outcome, type Step } from './run';
 import { CHANGES, shop, type Change } from './shop';
 
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -34,7 +36,7 @@ $('#stage').append(past);
 
 const load = (into: HTMLIFrameElement, body: string) => new Promise<Document>((done) => {
   into.addEventListener('load', () => done(into.contentDocument!), { once: true });
-  into.srcdoc = `<!doctype html><html lang="en"><meta charset="utf-8"><link rel="stylesheet" href="${location.origin}/shop.css"><body>${body}`;
+  into.srcdoc = `<!doctype html><html lang="${t('en', 'pt-BR')}"><meta charset="utf-8"><link rel="stylesheet" href="${location.origin}/shop.css"><body>${body}`;
 });
 
 let page: Document;
@@ -43,7 +45,7 @@ let cart = { items: 0, colour: '', coupon: false, saved: false };
 /** Changes at each new shop or run, so that an old run stops writing on the page. */
 let turn = 0;
 
-const price = () => `$${(cart.items * 14 * (cart.coupon ? 0.9 : 1)).toFixed(2)}`;
+const price = () => `${t('$', 'R$ ')}${local((cart.items * 14 * (cart.coupon ? 0.9 : 1)).toFixed(2))}`;
 
 /** The shop's own work, when something in it is pressed by the robot or by a person. */
 function press(event: Event) {
@@ -57,7 +59,7 @@ function press(event: Event) {
   if (does === 'coupon') cart.coupon = value('coupon').trim().toUpperCase() === 'WOOL10';
   const items = page.querySelector('[data-shows=items]');
   const total = page.querySelector('[data-shows=total]');
-  if (items) items.textContent = [cart.items ? `${cart.items} × Merino sock yarn, ${cart.colour}` : 'Nothing here yet', cart.saved ? 'Saved for later: 1' : ''].filter(Boolean).join('. ');
+  if (items) items.textContent = [cart.items ? `${cart.items} × ${t('Merino sock yarn', 'Lã merino para meias')}, ${cart.colour}` : t('Nothing here yet', 'Ainda não há nada aqui'), cart.saved ? t('Saved for later: 1', 'Salvo para depois: 1') : ''].filter(Boolean).join('. ');
   if (total) total.textContent = price();
   fit();
 }
@@ -85,7 +87,7 @@ const code = (step: Step, selector: (string | Node)[]) => {
 };
 
 function showScript() {
-  $('#script').replaceChildren(...STEPS.map((step) => {
+  $('#script').replaceChildren(...steps().map((step) => {
     const item = make('li');
     item.append(code(step, [step.selector]));
     return item;
@@ -93,15 +95,18 @@ function showScript() {
   verdict.replaceChildren();
 }
 
-const REASONS: Partial<Record<Clue, string>> = {
-  nameEqual: 'same text', nameMeans: 'text that means the same', nameSimilar: 'similar text', idEqual: 'same id', idSimilar: 'similar id', testIdEqual: 'same test id',
-  fieldEqual: 'same field name', hrefEqual: 'same address', hrefSimilar: 'similar address', classes: 'same classes', headingEqual: 'under the same heading',
-  row: 'in the same row', labelEqual: 'same text beside it', beforeEqual: 'after the same thing', afterEqual: 'before the same thing', placeEqual: 'same part of the page', typeEqual: 'same type', hints: 'words in common',
+const REASONS: Partial<Record<Clue, [en: string, pt: string]>> = {
+  nameEqual: ['same text', 'mesmo texto'], nameMeans: ['text that means the same', 'texto com o mesmo sentido'], nameSimilar: ['similar text', 'texto parecido'],
+  idEqual: ['same id', 'mesmo id'], idSimilar: ['similar id', 'id parecido'], testIdEqual: ['same test id', 'mesmo id de teste'],
+  fieldEqual: ['same field name', 'mesmo nome de campo'], hrefEqual: ['same address', 'mesmo endereço'], hrefSimilar: ['similar address', 'endereço parecido'],
+  classes: ['same classes', 'mesmas classes'], headingEqual: ['under the same heading', 'embaixo do mesmo título'], row: ['in the same row', 'na mesma linha'],
+  labelEqual: ['same text beside it', 'mesmo texto ao lado'], beforeEqual: ['after the same thing', 'depois da mesma coisa'], afterEqual: ['before the same thing', 'antes da mesma coisa'],
+  placeEqual: ['same part of the page', 'mesma parte da página'], typeEqual: ['same type', 'mesmo tipo'], hints: ['words in common', 'palavras em comum'],
 };
 
 const reasons = (outcome: Extract<Outcome, { state: 'mended' }>) => (Object.entries(outcome.now.clues) as [Clue, number][])
   .map(([clue, amount]) => ({ says: REASONS[clue], points: WEIGHTS[clue] * amount }))
-  .filter(({ says, points }) => says && points > 0.3).sort((a, b) => b.points - a.points).slice(0, 3).map(({ says }) => says).join(', ');
+  .filter(({ says, points }) => says && points > 0.3).sort((a, b) => b.points - a.points).slice(0, 3).map(({ says }) => t(...says!)).join(', ');
 
 /** Sure, but never 100%. */
 const chance = (value: number) => `${Math.min(99, Math.floor(value * 100))}%`;
@@ -109,13 +114,13 @@ const chance = (value: number) => `${Math.min(99, Math.floor(value * 100))}%`;
 function showStep(item: Element, step: Step, outcome: Outcome) {
   item.className = outcome.state;
   if (outcome.state === 'mended') {
-    item.replaceChildren(code(step, [make('del', step.selector), make('ins', outcome.fix)]), make('p', `Now ${outcome.says}. ${chance(outcome.chance)} sure: ${reasons(outcome)}.`));
+    item.replaceChildren(code(step, [make('del', step.selector), make('ins', outcome.fix)]), make('p', t(`Now ${outcome.says}. ${chance(outcome.chance)} sure: ${reasons(outcome)}.`, `Agora é o ${outcome.says}. ${chance(outcome.chance)} de certeza: ${reasons(outcome)}.`)));
   } else if (outcome.state === 'lost') {
     const was = known.get(step.selector)?.says ?? step.selector;
-    const why = outcome.why === 'gone' ? `The ${was} is not in the shop any more.` : outcome.why === 'stranger' ? `This used to be the ${was}, and now it leads to something else.` : `The ${was} changed, and the robot is not sure enough of where it is now.`;
-    item.append(make('p', `${why} The robot stopped here.`));
+    const why = outcome.why === 'gone' ? t(`The ${was} is not in the shop any more.`, `O ${was} não está mais na loja.`) : outcome.why === 'stranger' ? t(`This used to be the ${was}, and now it leads to something else.`, `Aqui ficava o ${was}, e agora leva a outra coisa.`) : t(`The ${was} changed, and the robot is not sure enough of where it is now.`, `O ${was} mudou, e o robô não tem certeza suficiente de onde ele está agora.`);
+    item.append(make('p', `${why} ${t('The robot stopped here.', 'O robô parou aqui.')}`));
     const [closest] = outcome.closest;
-    if (closest && closest.chance > 0.05) item.append(make('p', `Closest: ${closest.says}, ${chance(closest.chance)}.`));
+    if (closest && closest.chance > 0.05) item.append(make('p', `${t('Closest', 'Mais parecido')}: ${closest.says}, ${chance(closest.chance)}.`));
   }
 }
 
@@ -162,11 +167,14 @@ function act(step: Step, element: Element): string {
 
 /** What a robot that only trusts its selectors would do in the same shop. */
 function ordinary(): string {
-  for (const [index, { does, selector }] of STEPS.entries()) {
+  for (const [index, { does, selector }] of steps().entries()) {
     const found = page.querySelector(selector);
-    if (!found) return `Without Darn, the robot stops at line ${index + 1}: nothing matches ${selector}.`;
+    if (!found) return t(`Without Darn, the robot stops at line ${index + 1}: nothing matches ${selector}.`, `Sem o Darn, o robô para na linha ${index + 1}: nada corresponde a ${selector}.`);
     const should = past.contentDocument!.querySelector(selector)?.getAttribute('data-does');
-    if (does === 'click' && found.getAttribute('data-does') !== should) return `Without Darn, line ${index + 1} presses “${found.textContent!.trim()}” and the robot carries on as if it had bought the yarn.`;
+    if (does === 'click' && found.getAttribute('data-does') !== should) return t(
+      `Without Darn, line ${index + 1} presses “${found.textContent!.trim()}” and the robot carries on as if it had bought the yarn.`,
+      `Sem o Darn, a linha ${index + 1} aperta “${found.textContent!.trim()}” e o robô continua como se tivesse comprado a lã.`,
+    );
   }
   return '';
 }
@@ -182,11 +190,14 @@ async function run() {
   const lines = [...$('#script').children];
   let mended = 0;
   let total = '';
-  for (const [index, step] of STEPS.entries()) {
+  for (const [index, step] of steps().entries()) {
     const outcome = find(page, step.selector, known.get(step.selector)!);
     showStep(lines[index]!, step, outcome);
     if (outcome.state === 'lost') {
-      verdict.append(make('h2', 'Stopped, so it does nothing wrong'), make('p', `A person looks at line ${index + 1}. ${mended ? `The other ${mended === 1 ? 'fix is' : `${mended} fixes are`} ready.` : ''}`));
+      verdict.append(make('h2', t('Stopped, so it does nothing wrong', 'Parou, para não fazer nada errado')), make('p', t(
+        `A person looks at line ${index + 1}. ${mended ? `The other ${mended === 1 ? 'fix is' : `${mended} fixes are`} ready.` : ''}`,
+        `Uma pessoa olha a linha ${index + 1}. ${mended ? (mended === 1 ? 'A outra correção está pronta.' : `As outras ${mended} correções estão prontas.`) : ''}`,
+      )));
       if (without) verdict.append(make('p', without));
       return;
     }
@@ -197,21 +208,25 @@ async function run() {
     if (mine !== turn) return;
   }
   thread.querySelectorAll('.current').forEach((shape) => shape.classList.remove('current'));
-  const bought = cart.items === 2 && cart.colour === 'Mustard' && cart.coupon;
+  const bought = cart.items === 2 && cart.colour === t('Mustard', 'Mostarda') && cart.coupon;
   verdict.append(
-    make('h2', !bought ? 'It finished, but the order is not right' : mended ? `Mended ${mended} ${mended === 1 ? 'line' : 'lines'} and bought the yarn` : 'Nothing to mend'),
-    make('p', bought ? `2 skeins in the cart, coupon used, total ${total}.` : `The cart has ${cart.items} skeins and the total it read is “${total}”.`),
+    make('h2', !bought ? t('It finished, but the order is not right', 'Terminou, mas o pedido não está certo') : mended ? t(`Mended ${mended} ${mended === 1 ? 'line' : 'lines'} and bought the yarn`, `Consertou ${mended} ${mended === 1 ? 'linha' : 'linhas'} e comprou a lã`) : t('Nothing to mend', 'Nada para consertar')),
+    make('p', bought
+      ? t(`2 skeins in the cart, coupon used, total ${total}.`, `2 novelos no carrinho, cupom usado, total de ${total}.`)
+      : t(`The cart has ${cart.items} skeins and the total it read is “${total}”.`, `O carrinho tem ${cart.items} novelos e o total que ele leu é “${total}”.`)),
   );
   if (without) verdict.append(make('p', without));
 }
 
+/** The HTML that the page wrote, to know when a person changed it. */
+let made = '';
 async function change() {
-  html.value = shop(changes);
+  made = html.value = shop(changes);
   showScript();
   await open(html.value);
 }
 
-for (const [name, says] of Object.entries(CHANGES) as [Change, string][]) {
+for (const [name, says] of Object.entries(CHANGES) as [Change, [string, string]][]) {
   const label = make('label');
   const input = make('input');
   input.type = 'checkbox';
@@ -220,7 +235,9 @@ for (const [name, says] of Object.entries(CHANGES) as [Change, string][]) {
     changes[input.checked ? 'add' : 'delete'](name);
     void change();
   });
-  label.append(input, says);
+  const text = make('span', t(...says));
+  onLanguage(() => { text.textContent = t(...says); });
+  label.append(input, text);
   $('#changes').append(label);
 }
 
@@ -243,5 +260,16 @@ addEventListener('resize', () => {
   fit();
 });
 
-showResults($('#results'));
+const speakHere = () => {
+  frame.title = t('A small yarn shop', 'Uma pequena loja de lã');
+  showResults($('#results'));
+};
+onLanguage(() => {
+  speakHere();
+  if (html.value === made) return void change();
+  // What the person wrote stays.
+  showScript();
+  void open(html.value);
+});
+speakHere();
 await change();

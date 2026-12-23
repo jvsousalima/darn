@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Darn: browser robots that mend themselves</title>
+    <title data-pt="Darn: robôs de navegador que se consertam sozinhos">Darn: browser robots that mend themselves</title>
     <meta name="description" content="Change a shop and watch the robot find where each button went, fix its own script, and stop when it isn't sure." />
     <meta property="og:url" content="https://darn-robot.vercel.app">
     <meta property="og:image" content="https://darn-robot.vercel.app/share.jpg">
@@ -14,40 +14,42 @@
     <meta property="og:image:height" content="628" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#23365f" />
+    <link rel="alternate" hreflang="en" href="https://darn-robot.vercel.app" />
+    <link rel="alternate" hreflang="pt-BR" href="https://darn-robot.vercel.app/?lang=pt" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <script type="module" src="/src/page/main.ts"></script>
   </head>
   <body>
     <header class="cloth">
-      <div class="top"><strong class="brand">Darn</strong><nav><a href="#real-sites">On real sites</a><a href="#use">Use it</a><a href="https://github.com/jvsousalima/darn">GitHub</a></nav></div>
-      <h1><span>The site changed.</span> <span>The robot mends itself.</span></h1>
-      <p>Change this shop, then run the robot that buys yarn in it. It finds where each button went, writes the fix for its own script, and stops when it isn't sure.</p>
+      <div class="top"><strong class="brand">Darn</strong><nav><a href="#real-sites" data-pt="Em sites reais">On real sites</a><a href="#use" data-pt="Como usar">Use it</a><a href="https://github.com/jvsousalima/darn">GitHub</a><span class="language" role="group" aria-label="Language" data-pt-label="Idioma"><button type="button" value="en" lang="en" aria-pressed="true">English</button><button type="button" value="pt" lang="pt-BR" aria-pressed="false">PT-BR</button></span></nav></div>
+      <h1><span data-pt="O site mudou.">The site changed.</span> <span data-pt="O robô se conserta sozinho.">The robot mends itself.</span></h1>
+      <p data-pt="Mude esta loja e depois rode o robô que compra lã nela. Ele descobre para onde foi cada botão, escreve a correção do próprio script e para quando não tem certeza.">Change this shop, then run the robot that buys yarn in it. It finds where each button went, writes the fix for its own script, and stops when it isn't sure.</p>
     </header>
 
     <main>
       <div class="bench">
-        <section aria-label="The shop">
-          <fieldset id="changes"><legend>Change the shop</legend></fieldset>
+        <section aria-label="The shop" data-pt-label="A loja">
+          <fieldset id="changes"><legend data-pt="Mude a loja">Change the shop</legend></fieldset>
           <div id="stage"><iframe id="shop" title="A small yarn shop" sandbox="allow-same-origin"></iframe><svg id="thread" aria-hidden="true"></svg></div>
-          <details><summary>Edit the shop's HTML yourself</summary><textarea id="html" aria-label="HTML of the shop" spellcheck="false" autocapitalize="off"></textarea></details>
+          <details><summary data-pt="Edite você mesmo o HTML da loja">Edit the shop's HTML yourself</summary><textarea id="html" aria-label="HTML of the shop" data-pt-label="HTML da loja" spellcheck="false" autocapitalize="off"></textarea></details>
         </section>
-        <section aria-label="The robot">
-          <div class="actions"><button type="button" id="run" class="go">Run the robot</button><button type="button" id="reset">Undo the changes</button></div>
+        <section aria-label="The robot" data-pt-label="O robô">
+          <div class="actions"><button type="button" id="run" class="go" data-pt="Rodar o robô">Run the robot</button><button type="button" id="reset" data-pt="Desfazer as mudanças">Undo the changes</button></div>
           <ol id="script"></ol>
           <div id="verdict" role="status"></div>
         </section>
       </div>
 
       <section id="real-sites">
-        <h2>On real sites</h2>
+        <h2 data-pt="Em sites reais">On real sites</h2>
         <div id="results"></div>
       </section>
 
       <section id="use">
-        <h2>Use it with Playwright</h2>
+        <h2 data-pt="Use com o Playwright">Use it with Playwright</h2>
         <div class="columns">
           <div>
-            <p>Call the robot where you called the page. On the first run it learns what each selector finds and keeps that in a file next to your script.</p>
+            <p data-pt="Chame o robô onde você chamava a página. Na primeira vez, ele aprende o que cada seletor encontra e guarda isso em um arquivo ao lado do seu script.">Call the robot where you called the page. On the first run it learns what each selector finds and keeps that in a file next to your script.</p>
             <pre><code>npm install github:jvsousalima/darn</code></pre>
             <pre><code>import { darn } from 'darn'
 
@@ -60,10 +62,10 @@ const total = await robot.text('#cart-total')
 robot.finish()</code></pre>
           </div>
           <div>
-            <p>When the site changes, the run still ends, and the fixes wait for you. Read them, then put them in the script.</p>
+            <p data-pt="Quando o site muda, o robô ainda termina o trabalho, e as correções esperam por você. Leia e depois coloque no script.">When the site changes, the run still ends, and the fixes wait for you. Read them, then put them in the script.</p>
             <pre><code>npx darn show shop.json
 npx darn fix shop.json shop.ts</code></pre>
-            <p>There is no AI service behind it and no key to pay for. It compares each element with what it remembers: text, address, field name, heading, neighbours and more.</p>
+            <p data-pt="Não há nenhum serviço de IA por trás, nem chave para pagar. Ele compara cada elemento com o que lembra: texto, endereço, nome do campo, título, vizinhos e mais.">There is no AI service behind it and no key to pay for. It compares each element with what it remembers: text, address, field name, heading, neighbours and more.</p>
           </div>
         </div>
       </section>
