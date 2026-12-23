@@ -1,0 +1,56 @@
+{
+  "sites": 49,
+  "sure": 0.9,
+  "links": 1574,
+  "selector": {
+    "right": 704,
+    "wrong": 212,
+    "nothing": 658
+  },
+  "robot": {
+    "right": 1255,
+    "wrong": 8,
+    "stopped": 311
+  },
+  "robotWhenSelectorWasRight": {
+    "right": 702,
+    "wrong": 0,
+    "stopped": 2
+  },
+  "robotWhenSelectorWasWrong": {
+    "right": 180,
+    "wrong": 6,
+    "stopped": 26
+  },
+  "robotWhenSelectorFoundNothing": {
+    "right": 373,
+    "wrong": 2,
+    "stopped": 283
+  },
+  "fresh": {
+    "sites": 33,
+    "links": 1044,
+    "selector": {
+      "right": 505,
+      "wrong": 178,
+      "nothing": 361
+    },
+    "robot": {
+      "right": 859,
+      "wrong": 4,
+      "stopped": 181
+    }
+  },
+  "gone": {
+    "elements": 1669,
+    "right": 0,
+    "wrong": 35,
+    "stopped": 1634
+  },
+  "search": {
+    "elements": 1669,
+    "right": 1263,
+    "wrong": 3,
+    "stopped": 403
+  }
+}

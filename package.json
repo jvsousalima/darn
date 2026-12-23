@@ -1,0 +1,47 @@
+{
+  "name": "darn",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browser automation that notices when a site changed, finds the new button and proposes the fix",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --port 5176 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "bundle": "tsx scripts/bundle.ts",
+    "prepare": "tsx scripts/bundle.ts",
+    "test": "vitest run --testTimeout 20000",
+    "bench": "tsx bench/pages.ts && tsx bench/run.ts"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-mono": "^5.3.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/rokkitt": "^5.3.1",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jvsousalima/darn.git"
+  },
+  "homepage": "https://darn-robot.vercel.app",
+  "bin": {
+    "darn": "lib/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/types/node/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "files": [
+    "lib"
+  ],
+  "peerDependencies": {
+    "playwright-core": ">=1.40"
+  }
+}
